@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useState } from "react";
 
 import { type Board } from "./numberPlace";
-import type { Cell } from "./numberPlaceGame";
+import { type Cell, fixedDigits, sharesUnit } from "./numberPlaceGame";
 
 type NumberPlaceBoardProps = {
   cells: Cell[][];
@@ -21,24 +21,8 @@ export function NumberPlaceBoard({
   const selected = selectedCell ? cells[selectedCell[0]][selectedCell[1]] : null;
   const canEdit = selected !== null && !selected.fixed;
   const activeCell = hoveredCell ?? (canEdit ? selectedCell : null);
-  const blockedDigits = new Set<number>();
-  if (selectedCell && canEdit) {
-    const [selectedRow, selectedColumn] = selectedCell;
-    cells.forEach((row, rowIndex) => {
-      row.forEach((cell, columnIndex) => {
-        if (
-          cell.fixed &&
-          cell.value !== 0 &&
-          (rowIndex === selectedRow ||
-            columnIndex === selectedColumn ||
-            (Math.floor(rowIndex / 3) === Math.floor(selectedRow / 3) &&
-              Math.floor(columnIndex / 3) === Math.floor(selectedColumn / 3)))
-        ) {
-          blockedDigits.add(cell.value);
-        }
-      });
-    });
-  }
+  const blockedDigits =
+    selectedCell && canEdit ? fixedDigits(cells, selectedCell) : new Set<number>();
 
   function enterDigit(value: string) {
     if (selectedCell && canEdit && !blockedDigits.has(Number(value))) {
@@ -66,11 +50,7 @@ export function NumberPlaceBoard({
         {cells.map((row, rowIndex) =>
           row.map((cell, columnIndex) => {
             const isHighlighted =
-              activeCell !== null &&
-              (rowIndex === activeCell[0] ||
-                columnIndex === activeCell[1] ||
-                (Math.floor(rowIndex / 3) === Math.floor(activeCell[0] / 3) &&
-                  Math.floor(columnIndex / 3) === Math.floor(activeCell[1] / 3)));
+              activeCell !== null && sharesUnit(rowIndex, columnIndex, activeCell);
             const isWrongVisible =
               isVerifyResultVisible &&
               cell.value !== 0 &&

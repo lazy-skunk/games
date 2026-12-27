@@ -46,3 +46,21 @@ export function hasEntries({ cells }: GameState) {
 export function isSolved({ cells, solution }: GameState) {
   return cells.every((row, r) => row.every((cell, c) => cell.value === solution[r][c]));
 }
+
+export function sharesUnit(row: number, column: number, [r, c]: [number, number]) {
+  return (
+    row === r ||
+    column === c ||
+    (Math.floor(row / 3) === Math.floor(r / 3) && Math.floor(column / 3) === Math.floor(c / 3))
+  );
+}
+
+export function fixedDigits(cells: Cell[][], position: [number, number]) {
+  const digits = new Set<number>();
+  cells.forEach((row, r) =>
+    row.forEach((cell, c) => {
+      if (cell.fixed && cell.value !== 0 && sharesUnit(r, c, position)) digits.add(cell.value);
+    }),
+  );
+  return digits;
+}
