@@ -7,6 +7,7 @@ import { useNumberPlaceState } from "./useNumberPlaceState";
 export default function App() {
   const {
     cells,
+    isComplete,
     difficulty,
     hasUserEditsSinceStart,
     applyDigitInput,
@@ -36,10 +37,6 @@ export default function App() {
     }
     resetToInitialPuzzle();
   };
-
-  const isComplete = cells.every((row, rowIndex) =>
-    row.every((cell, columnIndex) => cell.value === solutionBoard[rowIndex][columnIndex]),
-  );
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
