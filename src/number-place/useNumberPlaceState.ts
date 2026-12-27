@@ -1,43 +1,13 @@
 import { useState } from "react";
 
-import { generatePuzzle, type Board, type Difficulty } from "./numberPlace";
-
-export type Cell = {
-  value: number;
-  fixed: boolean;
-};
-
-type InternalState = {
-  cells: Cell[][];
-  initial: Board;
-  solution: Board;
-  difficulty: Difficulty;
-};
-
-function toCells(board: Board): Cell[][] {
-  return board.map((row) => row.map((value) => ({ value, fixed: value !== 0 })));
-}
-
-function createGameState(difficulty: Difficulty): InternalState {
-  const { puzzle, solution } = generatePuzzle(difficulty);
-  return {
-    cells: toCells(puzzle),
-    initial: puzzle,
-    solution,
-    difficulty,
-  };
-}
+import type { Difficulty } from "./numberPlace";
+import { createGameState, resetPuzzle, enterDigit, hasEntries, isSolved } from "./numberPlaceGame";
 
 export function useNumberPlaceState() {
-  const defaultDifficulty: Difficulty = "easy";
-  const [state, setState] = useState<InternalState>(() => createGameState(defaultDifficulty));
+  const [state, setState] = useState(() => createGameState("easy"));
   const { cells, difficulty, solution: solutionBoard } = state;
 
   const [isVerifyResultVisible, setIsVerifyResultVisible] = useState(false);
-
-  const hasUserEditsSinceStart = cells.some((row) =>
-    row.some((cell) => !cell.fixed && cell.value !== 0),
-  );
 
   function startNewGame(nextDifficulty: Difficulty) {
     setState(createGameState(nextDifficulty));
@@ -45,10 +15,7 @@ export function useNumberPlaceState() {
   }
 
   function resetToInitialPuzzle() {
-    setState((previousState) => ({
-      ...previousState,
-      cells: toCells(previousState.initial),
-    }));
+    setState(resetPuzzle);
     setIsVerifyResultVisible(false);
   }
 
@@ -57,19 +24,7 @@ export function useNumberPlaceState() {
     const value = digit ? parseInt(digit, 10) : 0;
 
     setIsVerifyResultVisible(false);
-    setState((previousState) => {
-      if (previousState.cells[rowIndex][columnIndex].fixed) {
-        return previousState;
-      }
-      const nextCells = previousState.cells.map((cellRow, rowIndexValue) =>
-        cellRow.map((cell, columnIndexValue) =>
-          rowIndexValue === rowIndex && columnIndexValue === columnIndex
-            ? { ...cell, value }
-            : cell,
-        ),
-      );
-      return { ...previousState, cells: nextCells };
-    });
+    setState((previous) => enterDigit(previous, rowIndex, columnIndex, value));
   }
 
   function toggleVerifyResultVisibility() {
@@ -79,7 +34,8 @@ export function useNumberPlaceState() {
   return {
     cells,
     difficulty,
-    hasUserEditsSinceStart,
+    hasUserEditsSinceStart: hasEntries(state),
+    isComplete: isSolved(state),
     isVerifyResultVisible,
     solutionBoard,
     applyDigitInput,

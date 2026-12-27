@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useState } from "react";
 
 import { type Board } from "./numberPlace";
-import type { Cell } from "./useNumberPlaceState";
+import type { Cell } from "./numberPlaceGame";
 
 type NumberPlaceBoardProps = {
   cells: Cell[][];
